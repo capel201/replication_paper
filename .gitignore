@@ -1,0 +1,15 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+
+# Quarto and LaTeX build files
+.quarto/
+paper/*_files/
+paper/*.tex
+paper/*.log
+paper/*.aux
+
+# Publisher's copy of the original article
+_documentation/American J Political Sci*.pdf
