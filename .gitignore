@@ -13,3 +13,9 @@ paper/*.aux
 
 # Publisher's copy of the original article
 _documentation/American J Political Sci*.pdf
+
+# Private notes, never push
+README.md
+
+# R writes plots here when a script runs outside RStudio
+Rplots.pdf

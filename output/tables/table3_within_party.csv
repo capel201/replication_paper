@@ -1,0 +1,19 @@
+study,outcome,group,policy,estimate,se,t,p,significant
+Study 2,Thermometer,Democrats,No policy,23.15,1.78,13.03,0,Yes
+Study 2,Thermometer,Democrats,Unbranded,-5.74,2.21,-2.6,0.009,Yes
+Study 2,Thermometer,Democrats,Branded,-15.03,2.24,-6.7,0,Yes
+Study 2,Thermometer,Republicans,No policy,17.64,2.27,7.76,0,Yes
+Study 2,Thermometer,Republicans,Unbranded,-7.06,2.81,-2.51,0.012,Yes
+Study 2,Thermometer,Republicans,Branded,-7.52,2.79,-2.69,0.007,Yes
+Study 2,Social closeness,Democrats,No policy,0.61,0.05,11.74,0,Yes
+Study 2,Social closeness,Democrats,Unbranded,-0.1,0.06,-1.58,0.114,No
+Study 2,Social closeness,Democrats,Branded,-0.34,0.07,-5.24,0,Yes
+Study 2,Social closeness,Republicans,No policy,0.38,0.07,5.77,0,Yes
+Study 2,Social closeness,Republicans,Unbranded,-0.11,0.08,-1.32,0.187,No
+Study 2,Social closeness,Republicans,Branded,-0.08,0.08,-0.95,0.34,No
+Study 3,Thermometer,Democrats,No policy,21.46,1.57,13.63,0,Yes
+Study 3,Thermometer,Democrats,Unbranded,-9.81,2.22,-4.43,0,Yes
+Study 3,Thermometer,Democrats,Branded,-13.85,2.23,-6.2,0,Yes
+Study 3,Thermometer,Republicans,No policy,11.42,2.08,5.5,0,Yes
+Study 3,Thermometer,Republicans,Unbranded,-2.31,2.99,-0.77,0.44,No
+Study 3,Thermometer,Republicans,Branded,-4.24,2.91,-1.46,0.145,No

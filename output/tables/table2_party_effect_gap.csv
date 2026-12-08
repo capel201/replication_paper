@@ -1,0 +1,4 @@
+study,outcome,estimate,se,t,p,significant
+Study 2,Thermometer,-5.53,2.96,-1.87,0.062,No
+Study 2,Social closeness,-0.23,0.09,-2.62,0.009,Yes
+Study 3,Thermometer,-9.97,2.61,-3.81,0,Yes

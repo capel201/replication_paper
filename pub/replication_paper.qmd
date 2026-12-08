@@ -19,45 +19,163 @@ geometry:
 header-includes:
     - \usepackage{setspace}
     - \doublespacing
-bibliography: references.bib
+    - \usepackage{float}
+    - \floatplacement{table}{H}
+bibliography: /Users/camillepelletier/Dropbox/bib/replication_paper.bib
 ---
 
-```{r setup, include=FALSE}
-# Code chunk options
-knitr::opts_chunk$set(echo = FALSE,
-                      warning = FALSE,
-                      message = FALSE,
-                      tidy = FALSE,
-                      tidy.opts=list(width.cutoff=80))
 
-# Packages
-library(tidyverse)
-```
-
+\newpage
 
 # Introduction
 
-<!-- Why the original article matters and what this paper does. -->
+There is a long debate around what is really causing affective polarization in the American electorate. Affective polarization is the growing gap between how citizens feel about their own party and how they perceive the opposing party’s partisans [@iyengar_etal12; @iyengar_etal19]. Some previous work has shown that strong partisan identity is the main driver of this growing hostility [@iyengar_etal12; @mason18]. In this view, as partisan identity grows stronger, partisans tend to favor their own party more and to dislike the other party even more.
+
+However, other work has found that the main driver is instead policy disagreement between opposing partisans [@webster_abramowitz17; @lelkes21; @orr_huber20]. In this view, Democrats and Republicans do not dislike each other because of their partisan identity, but rather because they disagree on political issues. Several recent experiments support this view. For example, @orr_huber20 show that respondents feel much warmer toward a person from their own party than toward a person from the other party. Yet this gap becomes much smaller once respondents know the person's policy position.
+
+In their article, @dias_lelkes22 argue that these experiments might have overstated the effect of policy disagreement in affective polarization. This is because previous work used issues where the positions of the two parties are well known (e.g., gun control and abortion) to measure policy disagreement. These "party-branded issues" signal a person’s party, so the effects of partisanship and policy could not really be isolated. Thus, to cleanly separate the effects of partisan identity and policy disagreement, @dias_lelkes22 decided to compare party-branded issues with "unbranded" issues, where the parties’ positions are not well known. In their experiments, respondents rated how they felt about a fictional person whose partisanship and policy position randomly varied. This allows the authors to measure the party effect, which is how much warmer respondents feel toward a person from their own party than toward a person from the other party. They find that party-branded issues reduce this party effect much more than unbranded issues. For the authors, this means that policy positions change how people feel mostly because they signal the person's party. They therefore conclude that partisanship is the main driver of affective polarization rather than policy disagreement. 
+
+In this paper, I first reproduce the results of Study 2 and 3. Then, I test whether these results are different for Democrats and Republicans. @mason18 argues that partisan identity is becoming more and more aligned with other social identities, such as race, religion and ideology, and these social groups are not the same in the two parties [@mason_wronski18]. This suggests that partisan identity might not work the same way for Democrats and Republicans, and that the results of the authors might also be different in the two parties.
+
+My results show that the difference between branded and unbranded positions found by the authors in Study 2 appears among Democrats but not among Republicans. Among Republicans, a policy position reduces the party effect by about the same amount whether the issue is party-branded or not. In Study 3, the difference between the two parties is not significant, so this pattern should be interpreted with caution.
 
 
-# The original article
+# Background, Data, and Research Design
 
-<!-- What the authors did in each study. No literature review needed. -->
+In their article, @dias_lelkes22 present two hypotheses often used to explain the cause of affective polarization. The first one is the _party-over-policy_ hypothesis, which argues that partisanship is similar to a partisan identity. In this view, partisan identity is like a group membership that carries emotional weight. Thus, hostility toward another group emerges when partisan identity becomes more and more important. This leads partisans to favor their own group and to hate the out-group. The second hypothesis often tested is the _policy-over-party_ hypothesis. In this view, partisans are hostile toward each other because they really disagree on policy issues. When testing and comparing the effect of these two hypotheses, earlier work found that disagreement was the real cause of affective polarization. <!-- reformulate here --> 
+
+However, @dias_lelkes22 point out that these previous studies used "party-branded" issues, where Democrats and Republicans have clear positions. Examples of "party-branded" issues include abortion, gun access, and immigration. This means that policy positions on these issues might also signal a person's party. In other words, adding a position on a party-branded issue to the description of a fictional person may control not only for policy, but also for partisan identity. To test this hypothesis, @dias_lelkes22 compare party-branded issues with unbranded issues that are equally important to people. <!-- I feel like this paragraph is not really clear on the fact that this is the authors proposition/hypothesis on what happened --> The goal is to see whether unbranded positions remove most of the effect of sharing a party (_policy-over-party_ hypothesis), or if they remove much less than party-branded positions (_party-over-policy_ hypothesis).
+
+To do so, @dias_lelkes22 first conducted a survey of 499 American adults (Study 1), recruited from the Forthright panel in 2020. In this survey, respondents had to place the two parties on five policy issues and rate how important each issue was on a 4-point scale. This allowed the authors to see which issues were perceived as partisan (party-branded) and which ones were not linked to either party (unbranded). Their results showed that issues used in earlier studies, such as gun access, immigration and abortion, were mostly perceived as partisan. In contrast, issues such as eminent domain, occupational licensing and whether phone companies should sell their customers’ data were unbranded while still being important to respondents.
+
+They then used these branded and unbranded issues in Study 2, which is the main experiment. Study 2 was conducted on Amazon Mechanical Turk (MTurk), and had two waves separated by one week. In the first wave, respondents (n=3,025) gave their policy positions on 12 issues and answered questions about their party identification. Those who identified with a party also answered a four-item index measuring how important their party is to them. The participants who did not lean toward a party were not included in the second wave (2,266 participants completed both waves). In the second wave, respondents read three short descriptions of a fictional person and rated each of them on a feeling thermometer (0-100) and a social closeness scale. This scale averages two questions about how comfortable respondents would be having the person as a neighbor and how upset they would be if their child married this person. In the vignette experiment, the person’s party varied, and it sometimes included a position on a party-branded or an unbranded issue. The issue was randomly chosen among three party-branded and three unbranded issues (see [Appendix](#sec-appendix) for question wording). 
+
+To analyze the data, the authors stacked the three ratings of each participant. They then estimate linear mixed-effects models with a random effect for each participant and fixed effects for the vignette (whether it was read first, second or third). Their model is:
+$$\text{Affect}_i = \beta_0 + \beta_1 \text{MatchParty} + \beta_2 \text{PolicyPresent} + \beta_3 \text{MatchParty} \times \text{PolicyPresent} + \epsilon_i,$$
+Here MatchParty indicates whether the person is from the participant’s party and PolicyPresent whether the description included a policy position. Thus, $\beta_1$ is the party effect when no policy is given, and $\beta_3$ is how much this party effect changes when a policy position is added. Branded and unbranded issues are analyzed separately, and another model tests whether the two changes are different. 
+
+They found that when no policy was given, respondents rated a person from their own party about 21 points warmer than a person from the other party. This party effect fell to 9 points with a party-branded position (a 57% drop), but only to 15 points with an unbranded position (a 29% drop). The difference between the two drops (6.03 points) is significant, and the results are similar for social closeness. The authors also show that this difference is larger for strong partisans (12.58 points) and not significant for weak partisans (0.79 points).
+
+Study 3 then only uses the unbranded issues from Study 2. The goal is to make sure the results of Study 2 do not come from differences between the issues themselves. The authors recruited 2,004 participants, and 1,799 Democrats and Republicans completed the study. Before reading the descriptions, some respondents were told where Democrats and Republicans stand on the issue, which brands the issue within the experiment, and others were not. The parties’ positions on each issue were randomly assigned. Their results show that without a policy, the party effect was about 18 points. When the issue was branded this way, a policy position reduced the party effect by 58%, compared with 39% without branding. This drop was largest when the person took a position against their own party (76%), compared with 40% when the position was in line with their party, a significant difference of 6.39 points.
+
+Finally, Study 4 and 5 test the robustness of their results. Study 4 repeats Study 3, but the branding is placed directly in the description of the person. The main branding effect is not significant, but positions against the person's own party again reduce the party effect more than positions in line with it. Study 5 shows that this is not because respondents use these positions to guess the person's other policy views. Overall, the authors conclude that partisan identity is the main driver of affective polarization. However, they also find that policy disagreement has an effect, since unbranded positions reduce the party effect by about a third.
 
 
-# Reproducing the original results
+# Replication
 
-<!-- Tables comparing the original and reproduced estimates. -->
+I reproduce only Study 2 and 3, because they contain the main test of the article. In Study 2, I reproduce the party effect when no policy is given, how much it drops when the person takes a branded or an unbranded position, and the difference between these two drops, for both outcomes. In Study 3, I reproduce the same results for the thermometer only, as well as the difference between party-loyal and party-disloyal positions.
+
+I used the data and the code that @dias_lelkes22 posted with their replication files. I started from their code and made a few changes. The models themselves are the same linear mixed-effects models, with a random intercept for each respondent and fixed effects for the vignette order, and they are estimated only on the vignettes that showed the person's party. My version of the code differs from theirs in two ways. First, I renamed the variables so that they all follow the same naming style (snake_case). Second, I put all the data cleaning in a separate script, before the models, while the authors cleaned the data inside each study's analysis script. In my opinion, this makes it easier to check every recoding before it is used in the models. I also used newer versions of R (4.4.3 instead of 4.0.3) and of the lme4 package (2.1.0 instead of 1.1-23).
+
+Table \ref{tab:reproduction} compares the original estimates with my estimates. All the estimates and standard errors are the same to the third decimal, and the differences match the values reported in the text of the article. My models also include the same respondents as the models in the authors' replication files, with 1,628 of the 2,266 respondents in Study 2, since the others never saw a vignette with a party, and all 1,799 respondents in Study 3.
+
+\singlespacing
+
+\input{../output/tables/table_reproduction.tex}
+
+\doublespacing
+
+The only discrepancy I noticed in their files is in a test in Study 3. The authors report that branded policies reduce the party effect more than unbranded policies using a one-tailed test. However, they describe this model as "post hoc," and their preregistration does not mention a one-tailed test or predict the direction of this difference, which might suggest that they chose a one-tailed test instead of a two-tailed test after collecting the data. With a two-tailed test, this difference is not significant at the 5% level ($p \approx 0.06$). This is not an error in their analysis, since I obtain the same estimate and the authors clearly mention that the test is one-tailed, but it means that whether this result is significant depends on which test is used.
 
 
-# Replication and changes
+# Extension/Discussion
 
-<!-- What was changed from the original analysis and what it shows. -->
+As an extension, I decided to test whether the results of @dias_lelkes22 are different when we look at Democrats and Republicans separately. @mason18 argues that partisan identity is becoming more aligned with other social identities, such as race, religion and ideology. For example, Republicans are now mostly white, Christian and conservative, while Democrats are more diverse, secular and liberal [@mason18; @mason_wronski18]. These differences suggest that partisan identity might not work the same way in the two parties, so the results of @dias_lelkes22 might also be different for Democrats and Republicans. 
+
+To test this, I first estimate the model of the authors for Study 2 and 3 twice, once with only Democrats and once with only Republicans. As in the original article, respondents who lean toward a party are counted as partisans of that party. These two models show the results within each party, but they do not test whether the two parties are different. I then estimate a new model with all respondents, where I add the party of the respondent to the model of the authors. This model tests whether the difference between Democrats and Republicans is significant:
+
+$$\text{Affect}_i = \beta_0 + \beta_1 M + \beta_2 B + \beta_3 MB + \beta_4 R + \beta_5 MR + \beta_6 BR + \beta_7 MBR + \epsilon_i,$$
+
+Here $M$ indicates whether the person is from the respondent's party (MatchParty), $B$ whether the position is party-branded, with the unbranded position as the reference, and $R$ whether the respondent identifies as a Republican. Letters written together, such as $MB$, are interactions. In this model, $\beta_3$ is the difference between branded and unbranded positions for Democrats, and $\beta_3 + \beta_7$ is the same difference for Republicans. Thus, $\beta_7$ is the difference between the two parties, and it is the coefficient I test. To keep the equation simple, I do not show the terms for the vignette order and the condition with no policy, which are also in the model. These models include the same respondents as in my replication. 
+
+Figure \ref{fig:party-effect} shows the party effect in each condition for Democrats and Republicans. Among Democrats, the results seem to follow the same pattern found by the authors. When no policy is given, Democrats rate a person from their own party 23.15 points warmer than a person from the other party, and this party effect decreases to 17.41 points with an unbranded position and to 8.12 points with a party-branded position. 
+
+\begin{figure}[H]
+\centering
+\caption{The party effect by policy condition, Democrats and Republicans}
+\label{fig:party-effect}
+\includegraphics[width=\textwidth]{../output/figures/figure1_party_effect_by_condition.png}
+\end{figure}
+
+Among Republicans, the party effect is a little smaller when no policy is given (17.64 points), although this difference with Democrats is not significant. It then falls to 10.58 points with an unbranded position and to 10.12 points with a party-branded position. In other words, a policy position reduces the party effect of Republicans by about 7 points, whether the issue is party-branded or not. In contrast, for Democrats a party-branded position reduces the party effect almost three times more than an unbranded position.
+
+In Study 3, all the issues are unbranded, and a position is branded when respondents are told where the parties stand on the issue. The right panel of Figure \ref{fig:party-effect} shows that, when no policy is given, the party effect of Republicans is smaller than the party effect of Democrats (11.42 points compared with 21.46 points), and this difference is significant. For Democrats, the party effect falls to 11.64 points with an unbranded position and to 7.60 points with a party-branded position, while for Republicans it only falls to 9.11 and 7.18 points.
+
+Figure \ref{fig:branded-gap} shows the difference between the party effect with a party-branded position and the party effect with an unbranded position. In Study 2, this difference is significant for Democrats ($-9.28$ points) but almost zero for Republicans ($-0.46$ points). The difference between the two parties is 8.84 points ($\beta_7$), and it is significant ($t = 2.88$, $p < 0.01$). The results are the same for the social closeness scale, where the difference between the two parties is also significant ($t = 3.02$, $p < 0.01$). In other words, the difference between branded and unbranded positions found by the authors in Study 2 appears among Democrats but not among Republicans.
+
+\begin{figure}[H]
+\centering
+\caption{The branded vs. unbranded difference, Democrats and Republicans}
+\label{fig:branded-gap}
+\includegraphics[width=\textwidth]{../output/figures/figure2_branded_gap.png}
+\end{figure}
+
+In Study 3, the results are less clear. The difference between branded and unbranded positions is $-4.04$ points for Democrats, which is close to significant ($p = 0.07$), and $-1.93$ points for Republicans, which is not significant. The difference between the two parties (2.03 points) is also not significant. Study 3 therefore does not show the same pattern as Study 2, but its estimates are too imprecise to rule it out.
 
 
-# Discussion
+# Conclusion
 
-<!-- What the results mean for the article's central claim. -->
+<!-- Template: roughly one paragraph summarizing what you did and the main takeaway,
+then one paragraph on the significance for the field or future studies. -->
+
+
+# Supplementary Material
+
+The data, code, and additional materials used in this paper are available here: <https://github.com/capel201/replication_paper>.
 
 
 # References {.unnumbered}
+
+::: {#refs}
+:::
+
+\newpage
+
+# Appendix: Question Wording {#sec-appendix .unnumbered}
+
+\singlespacing
+
+## Vignettes (Studies 2 and 3) {.unnumbered}
+
+- **Party only:** Suppose you meet a person who [SOCIAL FACT 1], [SOCIAL FACT 2], and is a [PARTY].
+- **Party + policy:** Suppose you meet a person who [SOCIAL FACT 1], [SOCIAL FACT 2], and is a [PARTY]. They believe that [POLICY].
+- **Policy + party:** Suppose you meet a person who [SOCIAL FACT 1] and [SOCIAL FACT 2]. They believe that [POLICY]. This person is a [PARTY].
+- **Policy only (Study 2 only):** Suppose you meet a person who [SOCIAL FACT 1] and [SOCIAL FACT 2]. They believe that [POLICY].
+
+**Social facts** (two were randomly selected for each vignette):
+
+- **State:** is from Massachusetts, is from Ohio, is from California, is from Colorado, is from South Carolina
+- **Hobby:** enjoys watching TV, enjoys shopping, enjoys watching sports, enjoys reading, enjoys cooking, enjoys hunting, enjoys exercising, listens to rock music, listens to rap music, listens to pop music, listens to country music
+- **Job:** works as a physician's assistant, works as a personal injury lawyer, works as a police officer, works as an electrician, works as a waiter
+
+## Policy Positions {.unnumbered}
+
+*Unbranded issues (Studies 2 and 3)*
+
+- **Occupational Licensing:** electricians should be required to have licenses, because poor electrical work can create serious damage and even danger; requiring electricians to have licenses does not improve the quality of their work, and prevents people from joining the profession
+- **Consumer Mobile Data:** mobile phone carriers should be prohibited from selling customers' data, because this sale is an invasion of privacy; consumers voluntarily provide data to their mobile phone carriers, and carriers should be allowed to sell this data
+- **Eminent Domain:** the government should be able to seize private land if it is needed for a public project and the owner is fairly compensated; the government should never be allowed to seize a citizen's private land, even if the land is needed for a public project and the owner is fairly compensated
+
+*Party-branded issues (Study 2 only)*
+
+- **DREAMer Naturalization:** immigrants brought to the U.S. illegally as children should be sent back to where they came from; immigrants brought to the U.S. illegally as children should be allowed to live and work in the U.S. and eventually become citizens
+- **Gun Accessibility:** the federal government should make it more difficult for people to buy a gun; the federal government should make it easier for people to buy a gun
+- **Same-Sex Couple Adoption:** same sex couples should be allowed to adopt children; same sex couples should not be allowed to adopt children
+
+## Branding Introduction (Study 3 only) {.unnumbered}
+
+Before the vignettes, respondents read one of two introductions to the issue:
+
+- **Partisan branding:** Republicans argue that [POLICY]. Democrats disagree and argue that [POLICY].
+- **No partisan branding:** Some argue that [POLICY]. Critics disagree and argue that [POLICY].
+
+
+## Outcome Measures {.unnumbered}
+
+- **Feeling thermometer (Studies 2 and 3):** respondents rated the person in the vignette on a scale from 0 to 100, which the preregistration of the authors describes as "a general sense of warmth/coolness" toward this person. The exact wording of the question is not reported in the article or the supplementary material.
+- **Social closeness (Study 2 only):** the average of two questions.
+    - "How comfortable are you having this person as a neighbor on your street?" (Not at all comfortable / Not too comfortable / Somewhat comfortable / Extremely comfortable)
+    - "Suppose a son or daughter of yours was getting married. How would you feel if he or she married this person?" (Extremely upset / Somewhat upset / Not too upset / Not at all upset)
+
+\doublespacing
+
