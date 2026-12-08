@@ -1,21 +1,9 @@
 # this script makes the figures for the Democrat vs. Republican comparison (the extension)
 
 # the plan:
-## 1. compute the party effect in each policy condition, for Democrats and Republicans
-## 2. figure 1: plot those party effects, one panel per study
-## 3. pull the branded vs. unbranded gap for Democrats, Republicans, and the difference
-## 4. figure 2: plot those gaps, showing which ones are significant
-
-# how to read the figures:
-## the party effect = how much warmer people feel toward an in-party person than an
-## out-party person (on the 0-100 thermometer)
-## if a policy "replaces" partisan identity, the party effect gets smaller when a policy is shown
-## the branded gap = party effect with a branded policy minus party effect with an unbranded
-## policy. A negative gap means the branded policy shrinks the party effect more
-## (this is the paper's key comparison, e.g. "Difference = 6.03" in Study 2)
-## we only show studies 2 and 3, the two studies we replicated
-## we only plot the thermometer, so both panels share the same 0-100 scale
-### social closeness (study 2 only) is on a different scale and stays in the tables
+## 1. figure 1: the party effect in each policy condition, for Democrats and Republicans
+## 2. figure 2: the branded vs. unbranded gap in each party, and the difference between them
+### we only plot the thermometer, since social closeness (study 2 only) is on a different scale
 
 # load the relevant packages for this script
 # install.packages(c("lme4", "showtext", "tidyverse"))
@@ -23,19 +11,16 @@ library(lme4)
 library(showtext)
 library(tidyverse)
 
-# using the same font as the paper ------------------------------------------------
-## the pdf of the paper uses Latin Modern, the default LaTeX font
-## the font files come with LaTeX, which is needed to build the paper anyway
-### kpsewhich is a LaTeX tool that gives the path of a file in the LaTeX installation
+# using the same font as the paper (Latin Modern) ------------------------------
+## kpsewhich finds the font files in the LaTeX installation, which the paper needs anyway
 ### system(..., intern = TRUE) runs a terminal command and returns its output as text
 font_regular <- system("kpsewhich lmroman10-regular.otf", intern = TRUE)
 font_bold <- system("kpsewhich lmroman10-bold.otf", intern = TRUE)
 
-### font_add() registers the font in R under the name "latin_modern"
+## font_add() registers the font, and showtext_auto() uses it in the figures
+### the dpi must match ggsave() below, otherwise the text has the wrong size
 font_add("latin_modern", regular = font_regular, bold = font_bold)
-### showtext_auto() tells R to draw the text of the figures with showtext
 showtext_auto()
-### showtext needs the same dpi as ggsave() below, otherwise the text has the wrong size
 showtext_opts(dpi = 300)
 
 # load the models, created by 04_party_asymmetry.R
@@ -44,18 +29,12 @@ load("output/models/party_asymmetry_models.RData")
 ## B models: branded vs. unbranded (reference = the unbranded policy)
 load("output/models/party_asymmetry_branded_gap_models.RData")
 
-# step 1: the party effect in each policy condition ------------------------------
-## in the A models, the party effect in the No Policy condition is match_partyYes
-## the party effect in another condition is match_partyYes + its interaction
-### e.g. branded: match_partyYes + match_partyYes:party_brandedYes
-## the standard error of a sum of two coefficients is not the sum of their standard errors
-### we need their covariance too: var(a + b) = var(a) + var(b) + 2 * cov(a, b)
-### vcov() gives the variance-covariance matrix of the coefficients
-#### the diagonal holds the variances, the other cells hold the covariances
+# figure 1: computing the party effects ----------------------------------------
+## with a policy, the party effect is match_partyYes + its interaction (e.g. match_partyYes:party_brandedYes)
+## its standard error needs the covariance: var(a + b) = var(a) + var(b) + 2 * cov(a, b)
+### vcov() gives the variances (diagonal) and covariances (other cells) of the coefficients
 
-## this function does the computation for one model and one condition
-### model = a model from 04_party_asymmetry.R
-### interaction = the name of the interaction term, or NA for the No Policy condition
+## this function computes it for one model, interaction = the term name, or NA for No Policy
 get_party_effect <- function(model, interaction) {
   ### fixef() pulls the fixed-effect coefficients out of an lmer model
   coefs <- fixef(model)
@@ -109,9 +88,9 @@ party_effects$group <- party_effects$group %>% factor(levels = c("Democrats", "R
 ## checking the numbers against the tables
 ### the No policy rows should match the match_partyYes rows of table3_within_party.csv
 party_effects %>% mutate(across(c(estimate, se, ci_low, ci_high), ~ round(.x, 2)))
-#### result: in study 2, the Democrat party effect starts at 23.15 and falls to 8.12 with a branded policy
+#### result: in study 2, the Democrat party effect starts at 23.15 and decreases to 8.12 with a branded policy
 
-# step 2: figure 1, the party effect by condition --------------------------------
+# figure 1: the plot -----------------------------------------------------------
 ## the black and white look:
 ### Democrats = black filled circles, Republicans = grey filled triangles
 ### position_dodge() moves the two groups apart a little so they do not overlap
@@ -145,7 +124,7 @@ figure1_party_effect <- ggplot(party_effects) +
         plot.background = element_rect(fill = "white", colour = NA))
 figure1_party_effect
 
-# step 3: the branded vs. unbranded gap -------------------------------------------
+# figure 2: computing the gaps -------------------------------------------------
 ## in the B models the reference is the unbranded policy, so the interaction with the
 ## branded policy IS the gap (party effect with branded minus party effect with unbranded)
 ## the difference between Republicans and Democrats is the 3-way term of the asym models
@@ -190,9 +169,8 @@ branded_gaps$group <- branded_gaps$group %>%
 branded_gaps %>% mutate(across(c(estimate, se, t, p, ci_low, ci_high), ~ round(.x, 2)))
 #### result: in study 2, the branded gap is -9.28 for Democrats (the branded policy shrinks the party effect 9 points more), but only -0.46 for Republicans
 
-# step 4: figure 2, the branded gap -------------------------------------------------
-## same style as the coefficient plots in the crumbling center article:
-### filled points with solid lines = significant, open points with dotted lines = not significant
+# figure 2: the plot -----------------------------------------------------------
+## filled points with solid lines = significant, open points with dotted lines = not significant
 figure2_branded_gap <- ggplot(branded_gaps) +
   aes(x = estimate, y = study) +
   geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55", linewidth = 0.3) +

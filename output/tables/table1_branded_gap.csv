@@ -1,0 +1,10 @@
+study,outcome,group,estimate,se,t,p,significant
+Study 2,Thermometer,Democrats,-9.28,1.89,-4.9,0,Yes
+Study 2,Thermometer,Republicans,-0.46,2.32,-0.2,0.842,No
+Study 2,Thermometer,Difference (beta_7),8.84,3.07,2.88,0.004,Yes
+Study 2,Social closeness,Democrats,-0.24,0.06,-4.36,0,Yes
+Study 2,Social closeness,Republicans,0.03,0.07,0.45,0.652,No
+Study 2,Social closeness,Difference (beta_7),0.27,0.09,3.02,0.003,Yes
+Study 3,Thermometer,Democrats,-4.04,2.22,-1.82,0.069,No
+Study 3,Thermometer,Republicans,-1.93,2.96,-0.65,0.514,No
+Study 3,Thermometer,Difference (beta_7),2.03,3.71,0.55,0.585,No

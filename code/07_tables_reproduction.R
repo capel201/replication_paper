@@ -1,25 +1,16 @@
 # this script makes the reproduction table: original vs. reproduced results, Studies 2 and 3
 
 # the plan:
-## 1. load the models saved by 02_reproduce_study_2.R and 03_reproduce_study_3.R
-## 2. pull out the estimate and standard error (SE) we need from each model
-## 3. type the original numbers from the article by hand
-## 4. put everything in one data frame and save it as a .csv file
-## 5. turn it into a LaTeX table (.tex file) that the paper includes
-
-# how to read the rows of the table:
-## "Party effect, no policy" = how much warmer people are toward someone from their own party
-##   when no policy is shown (the match_partyYes row of the models)
-## "Change, ..." = how much this party effect changes when this kind of policy is shown
-##   (the match_partyYes:policy_presYes row of the models)
-## "Difference" = the gap between two of these changes
+## 1. pull the estimates and SEs out of the models from 02_reproduce_study_2.R and 03_reproduce_study_3.R
+## 2. add the original numbers from the article, typed by hand, and save everything as a .csv
+## 3. turn it into the LaTeX table that the paper includes
 
 # load the relevant packages for this script
 # install.packages(c("lme4", "tidyverse"))
 library(lme4)
 library(tidyverse)
 
-# step 1 and 2: study 2 -------------------------------------------------------
+# step 1: study 2 --------------------------------------------------------------
 ## load the study 2 models, created by 02_reproduce_study_2.R
 load("output/models/study2_models.RData")
 
@@ -34,7 +25,11 @@ study2_unbranded_social_close_coefs <- summary(unbranded_social_close_model)$coe
 study2_branded_social_close_coefs <- summary(branded_social_close_model)$coefficients
 study2_interact_social_close_coefs <- summary(interact_social_close_model)$coefficients
 
-# step 1 and 2: study 3 -------------------------------------------------------
+## number of respondents in study 2, for the note under the table
+### ngrps() counts the groups in (1|id), so it gives the number of respondents in the model
+study2_n_respondents <- ngrps(interact_therm_model)
+
+# step 1: study 3 --------------------------------------------------------------
 ## load the study 3 models, created by 03_reproduce_study_3.R
 load("output/models/study3_models.RData")
 
@@ -44,10 +39,13 @@ study3_interact_therm_coefs <- summary(interact_therm_model)$coefficients
 study3_loyalty_therm_coefs <- summary(loyalty_therm_model)$coefficients
 study3_loyalty_diff_therm_coefs <- summary(loyalty_diff_therm_model)$coefficients
 
-# step 3 and 4: building the table --------------------------------------------
+## number of respondents in study 3, for the note under the table
+study3_n_respondents <- ngrps(interact_therm_model)
+
+# step 2: building the table ---------------------------------------------------
 ## one row per result, in the same order for every column
 ## [row, column] picks one number out of a coefficient table
-## the article reports the two "Difference" rows as positive numbers,
+## the article reports the four "Difference" rows as positive numbers,
 ## but in our models they are negative (it is the same number, just compared the other way)
 ## so we multiply them by -1 to match the article
 
@@ -128,9 +126,10 @@ reproduction_table$reproduced_se <- reproduction_table$reproduced_se %>% round(3
 
 ## checking if the original and reproduced numbers are the same (TRUE = same)
 ### abs() is the absolute value: the gap between the two numbers, without the minus sign
-### a gap of 0.005 or less is only rounding (for example, 6.03 in the article vs. 6.033 in our model)
+### a gap of 0.005 or less is only rounding (for example, 6.03 in the article vs. 6.031 in our model)
 abs(reproduction_table$original_estimate - reproduction_table$reproduced_estimate) <= 0.005
 abs(reproduction_table$original_se - reproduction_table$reproduced_se) <= 0.005
+#### result: all TRUE, every estimate and SE matches the original
 
 ## checking the table: the original and reproduced columns should be (almost) the same
 reproduction_table
@@ -138,7 +137,7 @@ reproduction_table
 # saving the numbers as a .csv file (easy to open and check) ------------------
 write.csv(reproduction_table, "output/tables/table_reproduction.csv", row.names = FALSE)
 
-# step 5: making the LaTeX table for the paper ---------------------------------
+# step 3: making the LaTeX table for the paper ---------------------------------
 ## the paper only includes this .tex file with \input{}, so there is no code in the paper
 
 ## putting the estimate and the SE in one cell, like "21.046 (1.251)"
@@ -169,6 +168,16 @@ reproduction_latex <- knitr::kable(reproduction_table[, c("study", "outcome", "r
                                    format = "latex", booktabs = TRUE,
                                    caption = "Original and reproduced results (Studies 2 and 3)",
                                    label = "reproduction")
+
+## adding a note under the table
+### kable() cannot add a note, so we add it to the LaTeX code ourselves
+### sub() replaces the first "\end{table}" with the note followed by "\end{table}"
+### fixed = TRUE means the text is matched exactly, not as a pattern
+### format(big.mark = ",") writes 1628 as 1,628
+table_note <- paste0("\\par\\vspace{4pt}\n{\\footnotesize \\textit{Note:} The original and reproduced models include the same respondents (",
+                     format(study2_n_respondents, big.mark = ","), " in Study 2 and ",
+                     format(study3_n_respondents, big.mark = ","), " in Study 3).}\n\\end{table}")
+reproduction_latex <- sub("\\end{table}", table_note, reproduction_latex, fixed = TRUE)
 
 ## saving the LaTeX code in a .tex file
 writeLines(reproduction_latex, "output/tables/table_reproduction.tex")

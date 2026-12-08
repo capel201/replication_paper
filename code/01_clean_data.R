@@ -1,11 +1,12 @@
-# this script is cleaning the variables from Studies 2 to 5
+# this script is cleaning the variables from Studies 2 and 3
 
 # load the relevant packages for this script
 # install.packages(c("psych", "tidyverse"))
 library(psych)
 library(tidyverse)
 
-# load the data for study 2
+# study 2 ----------------------------------------------------------------------
+## load the data for study 2
 load("_documentation/replication_files/study2/study2_data.RData")
 
 study2_raw <- study2_data
@@ -23,7 +24,7 @@ study2_clean$party_import <- case_when(
   study2_raw$party_import == 4 ~ 3 / 3,
   TRUE ~ NA
 )
-table(study2_clean$party_import)
+table(study2_clean$party_import, useNA = "ifany")
 
 ## cleaning the second item (party_describe)
 ### how well the party describes you, from 1-4 to 0-1
@@ -36,7 +37,7 @@ study2_clean$party_describe <- case_when(
   study2_raw$party_describe == 4 ~ 3 / 3,
   TRUE ~ NA
 )
-table(study2_clean$party_describe)
+table(study2_clean$party_describe, useNA = "ifany")
 
 ## cleaning the third item (party_we_they)
 ### using "we" vs "they", from 1-5 to 0-1
@@ -50,7 +51,7 @@ study2_clean$party_we_they <- case_when(
   study2_raw$party_weThey == 5 ~ 4 / 4,
   TRUE ~ NA
 )
-table(study2_clean$party_we_they)
+table(study2_clean$party_we_they, useNA = "ifany")
 
 ## cleaning the fourth item (party_identify)
 ### how much you identify with the party, from 1-4 to 0-1
@@ -63,10 +64,10 @@ study2_clean$party_identify <- case_when(
   study2_raw$party_identify == 4 ~ 3 / 3,
   TRUE ~ NA
 )
-table(study2_clean$party_identify)
+table(study2_clean$party_identify, useNA = "ifany")
 
-## checking the cronbach's alpha
-### verifying if the 4 items measure the latent dimension
+## checking cronbach's alpha
+### verifying if the 4 items measure the same latent dimension
 study2_clean %>%
   dplyr::select(party_import, party_describe, party_we_they, party_identify) %>%
   psych::alpha()
@@ -83,11 +84,8 @@ partisan_identity_tertiles <-
 
 ## creating strong_partisan dummy variable
 ### below the first cutoff gets No and above the second cutoff gets Yes
-#### middle group and leaners get NA
-### round() avoids a tiny floating-point error: on this computer quantile() returns
-### the second cutoff as 0.68749999999999989 instead of 0.6875, so the 6 respondents
-### with a score of exactly 0.6875 were wrongly counted as strong partisans
-#### rounding both sides to 10 decimals gives the authors' sample (398 strong partisans)
+#### the middle group and leaners get NA
+### round() fixes a tiny rounding error in quantile(), so we get the authors' 398 strong partisans
 study2_clean$strong_partisan <- case_when(
   round(study2_clean$partisan_identity, 10) < round(partisan_identity_tertiles[1], 10) ~ "No",
   round(study2_clean$partisan_identity, 10) > round(partisan_identity_tertiles[2], 10) ~ "Yes",
@@ -108,7 +106,7 @@ study2_clean$be_neighbor <- case_when(
   study2_raw$be_neighbor == "Extremely comfortable" ~ 4,
   TRUE ~ NA
 )
-table(study2_clean$be_neighbor)
+table(study2_clean$be_neighbor, useNA = "ifany")
 
 ## cleaning the second item (child_marry)
 ### upset if their child married the subject, from labels to 1-4
@@ -123,7 +121,7 @@ study2_clean$child_marry <- case_when(
   study2_raw$child_marry == "Extremely upset" ~ 4,
   TRUE ~ NA
 )
-table(study2_clean$child_marry)
+table(study2_clean$child_marry, useNA = "ifany")
 
 ## checking correlation
 ### checking if the two items move together
@@ -140,7 +138,8 @@ study2_clean$social_close <- study2_clean %>%
 ### there are no pure independents, so "No" means Republican (including leaners)
 study2_clean$respondent_party <- case_when(
   study2_clean$democrat == "Yes" ~ "Democrat",
-  study2_clean$democrat == "No" ~ "Republican"
+  study2_clean$democrat == "No" ~ "Republican",
+  TRUE ~ NA
 ) %>% factor(levels = c("Democrat", "Republican"))
 table(study2_clean$respondent_party, useNA = "ifany")
 
@@ -150,11 +149,12 @@ table(study2_clean$respondent_party, useNA = "ifany")
 study2_clean$pid_strength <- case_when(
   study2_clean$pid6 == "Strong Democrat" | study2_clean$pid6 == "Strong Republican" ~ "Strong",
   study2_clean$pid6 == "Not very strong Democrat" | study2_clean$pid6 == "Not very strong Republican" ~ "Not very strong",
-  study2_clean$pid6 == "Lean Democratic" | study2_clean$pid6 == "Lean Republican" ~ "Leaner"
+  study2_clean$pid6 == "Lean Democratic" | study2_clean$pid6 == "Lean Republican" ~ "Leaner",
+  TRUE ~ NA
 ) %>% factor(levels = c("Leaner", "Not very strong", "Strong"))
 table(study2_clean$pid6, study2_clean$pid_strength, useNA = "ifany")
 
-# saving the clean data for the study 2 script ---------------------------------
+# saving the clean data for study 2, used by 02, 04 and 06 ---------------------
 save(study2_clean, file = "output/data/study2_clean.RData")
 
 # study 3 ----------------------------------------------------------------------
@@ -165,39 +165,10 @@ study3_clean <- study3_data
 ## creating the respondent party variable (same coding as study 2)
 study3_clean$respondent_party <- case_when(
   study3_clean$democrat == "Yes" ~ "Democrat",
-  study3_clean$democrat == "No" ~ "Republican"
+  study3_clean$democrat == "No" ~ "Republican",
+  TRUE ~ NA
 ) %>% factor(levels = c("Democrat", "Republican"))
 table(study3_clean$respondent_party, useNA = "ifany")
 
-## saving the clean data
+## saving the clean data for study 3, used by 03 and 04
 save(study3_clean, file = "output/data/study3_clean.RData")
-
-# study 4 ----------------------------------------------------------------------
-## load the data for study 4
-load("_documentation/replication_files/study4/study4_data.RData")
-study4_clean <- study4_data
-
-## creating the respondent party variable (same coding as study 2)
-study4_clean$respondent_party <- case_when(
-  study4_clean$democrat == "Yes" ~ "Democrat",
-  study4_clean$democrat == "No" ~ "Republican"
-) %>% factor(levels = c("Democrat", "Republican"))
-table(study4_clean$respondent_party, useNA = "ifany")
-
-## saving the clean data
-save(study4_clean, file = "output/data/study4_clean.RData")
-
-# study 5 ----------------------------------------------------------------------
-## load the data for study 5
-load("_documentation/replication_files/study5/study5_data.RData")
-study5_clean <- study5_data
-
-## creating the respondent party variable (same coding as study 2)
-study5_clean$respondent_party <- case_when(
-  study5_clean$democrat == "Yes" ~ "Democrat",
-  study5_clean$democrat == "No" ~ "Republican"
-) %>% factor(levels = c("Democrat", "Republican"))
-table(study5_clean$respondent_party, useNA = "ifany")
-
-## saving the clean data
-save(study5_clean, file = "output/data/study5_clean.RData")

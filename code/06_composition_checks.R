@@ -1,20 +1,12 @@
-# this script checks if the Democrat vs. Republican gap is really about party,
-# or about other differences between Democratic and Republican respondents
-
-# part 1 (this version): party vs. strength of partisanship, Study 2
-## the paper already showed that the branded vs. unbranded difference is larger
-## for strong partisans than for weak partisans
-## so we check: does the Democrat vs. Republican gap survive once strength is in the model?
+# this script checks if the Democrat vs. Republican gap in Study 2 comes from partisan strength
+## the authors find the branded vs. unbranded difference only among strong partisans,
+## so we check if the gap between the parties remains once partisan strength is in the model
 
 # how to read the models in this script:
-## like the B models in 04_party_asymmetry.R, the reference policy is the unbranded policy
-## so match_partyYes:party_branded_unbr_refYes = the branded vs. unbranded difference (for Democrats, weak partisans)
-## the row ending in ":respondent_partyRepublican" = how different Republicans are
-## the row ending in ":strong_partisanYes" (or ":pid_strength...") = how different strong partisans are
-## when both are in the same model, each one is the difference "holding the other constant"
-## lme4 does not print p-values: a t value above 1.96 (or below -1.96) means p < .05
+## the row ending in "unbr_refYes:respondent_partyRepublican" is the gap between the parties (beta_7)
+### when strength is also in the model, this is the gap "holding strength constant"
 
-# load packages for this script
+# load the relevant packages for this script
 # install.packages(c("lme4", "tidyverse"))
 library(lme4)
 library(tidyverse)
@@ -34,6 +26,7 @@ study2_party$party_branded_unbr_ref <- study2_party$party_branded %>% relevel(re
 study2_people <- study2_party %>% distinct(id, .keep_all = TRUE)
 table(study2_people$respondent_party, study2_people$strong_partisan, useNA = "ifany")
 table(study2_people$respondent_party, study2_people$pid_strength, useNA = "ifany")
+#### result: 42% of Democrats and 39% of Republicans are strong partisans (pid_strength)
 
 # version 1: the paper's strength measure (strong_partisan) ---------------------
 ## strong_partisan only exists for non-leaners in the top (Yes) or bottom (No) third
@@ -43,12 +36,14 @@ study2_strength %>% distinct(id) %>% nrow()
 
 ## thermometer ratings as DV
 ### step 1: party only, on the same people as step 2 (so the comparison is fair)
+#### result: the gap between the parties is 9.30 (t = 2.14), on the 808 respondents with this measure
 study2_party_only_therm_model <- lmer(therm ~ match_party * party_branded_unbr_ref * respondent_party +
                                        vignette_num + (1|id),
                                      data = study2_strength)
 study2_party_only_therm_model %>% summary()
 
 ### step 2: party and strength in the same model
+#### result: the gap is 8.41 (t = 1.96), it remains but is less precise, since only 808 respondents have this measure
 study2_party_strength_therm_model <- lmer(therm ~ match_party * party_branded_unbr_ref * respondent_party +
                                            match_party * party_branded_unbr_ref * strong_partisan +
                                            vignette_num + (1|id),
@@ -57,12 +52,14 @@ study2_party_strength_therm_model %>% summary()
 
 ## social closeness as DV
 ### step 1: party only, on the same people as step 2
+#### result: the gap between the parties is 0.29 (t = 2.23)
 study2_party_only_social_close_model <- lmer(social_close ~ match_party * party_branded_unbr_ref * respondent_party +
                                              vignette_num + (1|id),
                                            data = study2_strength)
 study2_party_only_social_close_model %>% summary()
 
 ### step 2: party and strength in the same model
+#### result: the gap is 0.27 (t = 2.10)
 study2_party_strength_social_close_model <- lmer(social_close ~ match_party * party_branded_unbr_ref * respondent_party +
                                                  match_party * party_branded_unbr_ref * strong_partisan +
                                                  vignette_num + (1|id),
@@ -74,6 +71,7 @@ study2_party_strength_social_close_model %>% summary()
 ## Leaner is the reference group
 
 ## thermometer ratings as DV
+#### result: the gap between the parties is 7.90 (t = 2.59), it remains with strength in the model
 study2_party_pid_strength_therm_model <- lmer(therm ~ match_party * party_branded_unbr_ref * respondent_party +
                                               match_party * party_branded_unbr_ref * pid_strength +
                                               vignette_num + (1|id),
@@ -81,13 +79,15 @@ study2_party_pid_strength_therm_model <- lmer(therm ~ match_party * party_brande
 study2_party_pid_strength_therm_model %>% summary()
 
 ## social closeness as DV
+#### result: the gap between the parties is 0.25 (t = 2.76)
 study2_party_pid_strength_social_close_model <- lmer(social_close ~ match_party * party_branded_unbr_ref * respondent_party +
                                                     match_party * party_branded_unbr_ref * pid_strength +
                                                     vignette_num + (1|id),
                                                   data = study2_party)
 study2_party_pid_strength_social_close_model %>% summary()
 
-# saving the models to make the tables later ------------------------------------
+# saving the models ------------------------------------------------------------
+## the paper reports the version 2 thermometer result in the text
 save(study2_party_only_therm_model, study2_party_strength_therm_model,
      study2_party_only_social_close_model, study2_party_strength_social_close_model,
      study2_party_pid_strength_therm_model, study2_party_pid_strength_social_close_model,

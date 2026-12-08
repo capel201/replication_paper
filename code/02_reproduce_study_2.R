@@ -1,9 +1,8 @@
-# this script is reproducing the results from Studies 2
+# this script reproduces the results from Study 2
 
 # load packages for this script
-# install.packages(c("lme4", "stargazer", "tidyverse"))
+# install.packages(c("lme4", "tidyverse"))
 library(lme4)
-library(stargazer)
 library(tidyverse)
 
 # load the clean data for study 2, created by 01_clean_data.R
@@ -64,14 +63,17 @@ interact_social_close_model <- lmer(social_close ~ match_party * party_branded +
                                      subset(party_pres == "Yes"))
 interact_social_close_model %>% summary()
 
-# effect differences between strong and weak partisans
+# effect differences between strong and weak partisans ------------------------
 ## thermometer ratings as DV
+### the article reports these two numbers (12.58 and 0.79), we check that we get the same
+#### result: party effect is 12.58 smaller with a branded policy than an unbranded one for strong partisans
 strong_partisan_interact_therm_model <- lmer(therm ~ match_party * party_branded +
                                               vignette_num + (1|id), data = study2_clean %>% 
                                               subset(party_pres == "Yes" & 
                                                        strong_partisan == "Yes"))
 strong_partisan_interact_therm_model %>% summary()
 
+#### result: no difference for weak partisans (0.79, SE 2.67)
 weak_partisan_interact_therm_model <- lmer(therm ~ match_party * party_branded +
                                             vignette_num + (1|id), data = study2_clean %>% 
                                             subset(party_pres == "Yes" & 
@@ -89,132 +91,8 @@ weak_partisan_interact_social_close_model <- lmer(social_close ~ match_party * p
                                                   subset(party_pres == "Yes" & strong_partisan == "No"))
 weak_partisan_interact_social_close_model %>% summary()
 
-## testing differing effects for strong versus weak partisans
-strong_weak_interact_therm_model <- 
-  lmer(therm ~ match_party * party_branded * strong_partisan + vignette_num + (1|id),
-       data = study2_clean %>% subset(party_pres == "Yes"))
-strong_weak_interact_therm_model %>% summary()
-
-strong_weak_interact_social_close_model <- 
-  lmer(social_close ~ match_party * party_branded * strong_partisan + vignette_num + (1|id),
-       data = study2_clean %>% subset(party_pres == "Yes"))
-strong_weak_interact_social_close_model %>% summary()
-
-# comparative Effects of Shared Policy Preferences
-## dropping occupational licensing, as respondent preferences were measured
-## post-treatment, and respondents who didn't see both partisanship and a
-## policy preference
-study2_match_policy_data <- study2_clean %>% 
-  subset(issue != "Occupational Licensing" & party_pres == "Yes" & 
-           policy_pres == "Yes")
-
-## unbranded-issue models
-study2_party_policy_unbranded_therm_model <- 
-  lmer(therm ~ match_party + match_policy + vignette_num + (1|id), 
-       data = study2_match_policy_data %>% subset(issue == "Mobile Data" | 
-                                                   issue == "Eminent Domain"))
-study2_party_policy_unbranded_therm_model %>% summary()
-
-study2_party_policy_unbranded_social_close_model <- 
-  lmer(social_close ~ match_party + match_policy + vignette_num + (1|id),
-       data = study2_match_policy_data %>% subset(issue == "Mobile Data" | 
-                                                   issue == "Eminent Domain"))
-study2_party_policy_unbranded_social_close_model %>% summary()
-
-## party-branded issue models
-study2_party_policy_branded_therm_model <- 
-  lmer(therm ~ match_party + match_policy + vignette_num + (1|id),
-       data = study2_match_policy_data %>% subset(issue != "Mobile Data" & 
-                                                   issue != "Eminent Domain"))
-study2_party_policy_branded_therm_model %>% summary()
-
-study2_party_policy_branded_social_close_model <- 
-  lmer(social_close ~ match_party + match_policy + vignette_num + (1|id),
-       data = study2_match_policy_data %>% subset(issue != "Mobile Data" & 
-                                                   issue != "Eminent Domain"))
-study2_party_policy_branded_social_close_model %>% summary()
-
-## creating Appendix E.2
-# stargazer(study2_party_policy_unbranded_therm_model, study2_party_policy_branded_therm_model,
-#           study2_party_policy_unbranded_social_close_model, study2_party_policy_branded_social_close_model,
-#           style = "ajps",
-#           covariate.labels = c("MatchParty", "MatchPolicy", "Vignette 2",
-#                                "Vignette 3"),
-#           column.labels = c("Unbranded Issues", "Party-Branded Issues", 
-#                             "Unbranded Issues", "Party-Branded Issues"),
-#           dep.var.labels = c("Feeling Thermometer", "Social Closeness"))
-
-# producing tables for Appendix A
-## appendix A.1
-# stargazer(unbranded_therm_model, branded_therm_model, unbranded_social_close_model, 
-#           branded_social_close_model, style = "ajps", 
-#           dep.var.labels = c("Thermometer", "Social Closeness"),
-#           column.labels = c("Unbranded Issues", "Party-Branded Issues", 
-#                             "Unbranded Issues", "Party-Branded Issues"),
-#           covariate.labels = c("MatchParty", "PolicyPresent", "Vignette 2", 
-#                                "Vignette 3", "MatchParty*PolicyPresent"))
-
-## appendix A.2
-### creating re-leveled party_brnaded factor variable
-study2_clean$party_branded_relevel <- study2_clean$party_branded %>%
-  relevel(ref = "No Policy")
-
-### regenerating models
-strong_partisan_interact_therm_model <- 
-  lmer(therm ~ match_party * party_branded_relevel + vignette_num + (1|id), 
-       data = study2_clean %>% subset(party_pres == "Yes" & strong_partisan == "Yes"))
-
-weak_partisan_interact_therm_model <- 
-  lmer(therm ~ match_party * party_branded_relevel + vignette_num + (1|id), 
-       data = study2_clean %>% subset(party_pres == "Yes" & strong_partisan == "No"))
-
-strong_partisan_interact_social_close_model <- 
-  lmer(social_close ~ match_party * party_branded_relevel + vignette_num + (1|id),
-       data = study2_clean %>% subset(party_pres == "Yes" & strong_partisan == "Yes"))
-
-weak_partisan_interact_social_close_model <- 
-  lmer(social_close ~ match_party * party_branded_relevel +  vignette_num + (1|id), 
-       data = study2_clean %>% subset(party_pres == "Yes" & strong_partisan == "No"))
-
-### Creating table
-# stargazer(weak_partisan_interact_therm_model, strong_partisan_interact_therm_model,
-#           weak_partisan_interact_social_close_model, strong_partisan_interact_social_close_model,
-#           style = "ajps", dep.var.labels = c("Thermometer", "Social Closeness"), 
-#           column.labels = c("Weak Partisans", "Strong Partisans", "Weak Partisans",
-#                             "Strong Partisans"),
-#           covariate.labels = c("MatchParty", "UnbrandedPolicy", "Party-BrandedPolicy",
-#                                "Vignette 2", "Vignette 3", "MatchParty*UnbrandedPolicy",
-#                                "MatchParty*Party-BrandedPolicy"))
-
-# Prepping Figure 4, to be created in "create_figure4.R"
-## Creating models without vignette fixed effects, which margins() can't handle
-strong_partisan_unbranded_therm_model <- 
-  lmer(therm ~ match_party * policy_pres + (1|id), data = study2_clean %>% 
-         subset(party_pres == "Yes" & (policy_type == "Unbranded" | 
-                                         policy_type == "No Policy") &
-                  strong_partisan == "Yes"))
-
-strong_partisan_branded_therm_model <- 
-  lmer(therm ~ match_party * policy_pres + (1|id), data = study2_clean %>% 
-         subset(party_pres == "Yes" & policy_type != "Unbranded" & 
-                  strong_partisan == "Yes"))
-
-weak_partisan_unbranded_therm_model <- 
-  lmer(therm ~ match_party * policy_pres + (1|id), data = study2_clean %>% 
-         subset(party_pres == "Yes" & (policy_type == "Unbranded" | 
-                                         policy_type == "No Policy") &
-                  strong_partisan == "No"))
-
-weak_partisan_branded_therm_model <- 
-  lmer(therm ~ match_party * policy_pres + (1|id), data = study2_clean %>% 
-         subset(party_pres == "Yes" & policy_type != "Unbranded" & 
-                  strong_partisan == "No"))
-
-# saving models to create Figure 4 in "create_figure4.R"
-## the branded and unbranded models are also saved for the reproduction table (07_tables_reproduction.R)
+# saving the models for the reproduction table (07_tables_reproduction.R) ------
 save(interact_therm_model, interact_social_close_model,
-     strong_partisan_interact_therm_model, weak_partisan_interact_therm_model,
      branded_therm_model, unbranded_therm_model,
      branded_social_close_model, unbranded_social_close_model,
      file = "output/models/study2_models.RData")
-

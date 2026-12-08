@@ -1,7 +1,0 @@
-study,outcome,policy,estimate,se,t,p,significant
-Study 2,Thermometer,Unbranded,-1.29,3.67,-0.35,0.725,No
-Study 2,Thermometer,Branded,7.55,3.68,2.05,0.04,Yes
-Study 2,Social closeness,Unbranded,-0,0.11,-0.04,0.965,No
-Study 2,Social closeness,Branded,0.27,0.11,2.48,0.013,Yes
-Study 3,Thermometer,Unbranded,7.46,3.73,2,0.046,Yes
-Study 3,Thermometer,Branded,9.48,3.68,2.58,0.01,Yes
